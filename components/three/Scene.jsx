@@ -1,18 +1,16 @@
 'use client'
 
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { Environment, Lightformer, RoundedBox, ContactShadows } from '@react-three/drei'
+import { Environment, Lightformer, ContactShadows } from '@react-three/drei'
 import { CSS3DRenderer, CSS3DObject } from 'three/examples/jsm/renderers/CSS3DRenderer.js'
 import { EffectComposer, DepthOfField } from '@react-three/postprocessing'
 import { Suspense, useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { easing } from 'maath'
 import { stage, prefersReducedMotion } from '@/lib/store'
+import { Frame, BackGlass, CoverGlass, useMats, D } from './parts'
 
 /* Phone size in world units (≈ 2 units per 100 mm). */
-const W = 2.86
-const H = 5.88
-const D = 0.32
 const SCREEN_W = 2.64
 const PX_W = 390 // CSS width of the phone UI
 
@@ -73,62 +71,12 @@ function Rig({ phone }) {
 }
 
 function Phone({ finish, phoneRef, screenAnchor }) {
-  const frame = useRef()
-  const back = useRef()
-  const tmp = useMemo(() => new THREE.Color(), [])
-  const mats = useMemo(
-    () => ({
-      frame: new THREE.MeshPhysicalMaterial({ metalness: 1, roughness: 0.32, clearcoat: 0.3 }),
-      back: new THREE.MeshPhysicalMaterial({ metalness: 0.2, roughness: 0.55, clearcoat: 1, clearcoatRoughness: 0.4 }),
-      glass: new THREE.MeshPhysicalMaterial({ color: '#050608', roughness: 0.03, metalness: 0.1, clearcoat: 1 }),
-      lens: new THREE.MeshPhysicalMaterial({ color: '#0b0d14', roughness: 0.02, metalness: 0.6, clearcoat: 1, iridescence: 0.6 }),
-      ring: new THREE.MeshStandardMaterial({ color: '#9a9ca3', metalness: 1, roughness: 0.25 }),
-      flash: new THREE.MeshStandardMaterial({ color: '#f4e7c8', emissive: '#f4e7c8', emissiveIntensity: 0.2 }),
-    }),
-    []
-  )
-  useFrame((_, dt) => {
-    easing.dampC(mats.frame.color, tmp.set(finish.hex), 0.3, dt)
-    easing.dampC(mats.back.color, tmp.set(finish.hex).multiplyScalar(0.92), 0.3, dt)
-  })
-
-  const lens = (x, y, r) => (
-    <group position={[x, y, -D / 2 - 0.09]}>
-      <mesh rotation={[Math.PI / 2, 0, 0]} material={mats.ring}>
-        <cylinderGeometry args={[r + 0.05, r + 0.05, 0.1, 40]} />
-      </mesh>
-      <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, -0.051]} material={mats.lens}>
-        <cylinderGeometry args={[r, r, 0.01, 40]} />
-      </mesh>
-    </group>
-  )
-
+  const m = useMats(finish)
   return (
     <group ref={phoneRef}>
-      <RoundedBox ref={frame} args={[W, H, D]} radius={0.3} smoothness={6} material={mats.frame} castShadow />
-      {/* back glass */}
-      <RoundedBox ref={back} args={[W - 0.06, H - 0.06, 0.02]} radius={0.27} smoothness={4} position={[0, 0, -D / 2 - 0.002]} material={mats.back} />
-      {/* camera island (top-right when seen from the back = +x from the front) */}
-      <RoundedBox args={[1.32, 1.36, 0.08]} radius={0.24} smoothness={4} position={[0.62, 2.08, -D / 2 - 0.04]} material={mats.back} />
-      {lens(0.36, 2.38, 0.24)}
-      {lens(0.36, 1.78, 0.2)}
-      {/* periscope: square window */}
-      <group position={[0.92, 2.38, -D / 2 - 0.09]}>
-        <RoundedBox args={[0.46, 0.46, 0.1]} radius={0.06} smoothness={3} material={mats.ring} />
-        <RoundedBox args={[0.34, 0.34, 0.02]} radius={0.04} smoothness={3} position={[0, 0, -0.05]} material={mats.lens} />
-      </group>
-      <mesh position={[0.92, 1.78, -D / 2 - 0.085]} rotation={[Math.PI / 2, 0, 0]} material={mats.flash}>
-        <cylinderGeometry args={[0.07, 0.07, 0.02, 20]} />
-      </mesh>
-      {/* side buttons */}
-      <mesh position={[W / 2 + 0.01, 1.2, 0]} material={mats.frame}>
-        <boxGeometry args={[0.04, 0.9, 0.12]} />
-      </mesh>
-      <mesh position={[W / 2 + 0.01, 0.1, 0]} material={mats.frame}>
-        <boxGeometry args={[0.04, 0.5, 0.12]} />
-      </mesh>
-      {/* front glass + live screen */}
-      <RoundedBox args={[W - 0.08, H - 0.08, 0.01]} radius={0.26} smoothness={4} position={[0, 0, D / 2 + 0.001]} material={mats.glass} />
+      <Frame m={m} />
+      <BackGlass m={m} />
+      <CoverGlass m={m} dark />
       {/* anchor for the live DOM screen (see CssScreen) */}
       <group ref={screenAnchor} position={[0, 0, D / 2 + 0.012]} />
     </group>

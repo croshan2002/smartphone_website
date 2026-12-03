@@ -23,6 +23,7 @@ NEXT_PUBLIC_SITE_URL=https://your-domain.com
 - **Camera macro shot** with depth of field focused on the periscope lens.
 - **Finish picker** in the Titanium shot (the frame colour eases to the new finish).
 - **Wireless charging** shot with a pulsing charger ring.
+- **Take it apart** (`#inside`): an interactive 3D teardown. Nine modelled parts (cover glass, OLED panel, titanium frame, logic board, camera system, battery, speaker/haptics/USB-C, wireless charging coil, glass back) come off one at a time and go back on. Disassemble / Assemble buttons, step arrows, a slider, drag to orbit, zoom, spin, 3D / front / side / back views, labels, and tap any part (in 3D or in the list) to isolate it and read about it.
 - Specs, a 3-step "switch from your old phone" guide, FAQ, buy section (storage + colour), footer.
 - **Dark/light theme** toggle (no flash on load, remembered in localStorage); the 3D lighting follows the theme.
 - If WebGL fails, an error boundary swaps in a flat CSS phone that still runs the same phone UI.
@@ -56,7 +57,10 @@ app/            layout, page (JSON-LD), robots, sitemap, llms.txt, OG image, glo
 components/
   Experience.jsx        theme + finish state
   phone/PhoneUI.jsx     the interactive phone OS
-  three/Scene.jsx       phone model, camera rig, CSS3D screen, charger, DOF
+  three/parts.jsx       realistic phone parts (shared by the film and the teardown)
+  three/Scene.jsx       camera rig, CSS3D screen, charger, DOF
+  three/Teardown.jsx    exploded-view viewer
+  sections/Inside.jsx   teardown controls + part list
   sections/             Stage, Specs, Switch, Faq, Buy, Nav, Footer, SceneBoundary
 lib/            content.js (all facts), smooth.js (Lenis + ScrollTrigger), store.js
 ```

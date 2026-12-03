@@ -4,6 +4,7 @@ import { scrollToId } from '@/lib/smooth'
 
 const LINKS = [
   ['top', 'Phone'],
+  ['inside', 'Inside'],
   ['specs', 'Specs'],
   ['switch', 'Switching'],
   ['faq', 'FAQ'],

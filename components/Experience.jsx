@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import Nav from './sections/Nav'
 import Stage from './sections/Stage'
+import Inside from './sections/Inside'
 import Specs from './sections/Specs'
 import Switch from './sections/Switch'
 import Faq from './sections/Faq'
@@ -41,6 +42,7 @@ export default function Experience() {
       <Nav onToggleTheme={toggleTheme} theme={mounted ? theme : null} />
       <main id="main">
         <Stage theme={theme} mounted={mounted} finish={finish} setFinish={setFinish} onToggleTheme={toggleTheme} />
+        <Inside finish={finish} theme={theme} mounted={mounted} />
         <Specs />
         <Switch />
         <Faq />
